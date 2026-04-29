@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CodeLearn - تعلم البرمجة</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --card: #1a2235;
+    --accent: #00d4ff;
+    --accent2: #7c3aed;
+    --gold: #f59e0b;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --border: #1e2d45;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* NAV */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10,14,26,0.9);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+  }
+
+  .logo {
+    font-family: 'Fira Code', monospace;
+    font-size: 1.4rem;
+    font-weight: 500;
+    color: var(--accent);
+    letter-spacing: -1px;
+  }
+  .logo span { color: var(--accent2); }
+
+  .nav-tabs {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .tab-btn {
+    padding: 0.5rem 1.4rem;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .tab-btn.active {
+    background: rgba(0,212,255,0.1);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .tab-btn:hover:not(.active) {
+    color: var(--text);
+    background: rgba(255,255,255,0.05);
+  }
+
+  /* PAGES */
+  .page { display: none; padding: 2.5rem 2rem; position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; }
+  .page.active { display: block; animation: fadeIn 0.4s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* HERO */
+  .hero {
+    text-align: center;
+    padding: 3rem 1rem 2rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .hero-badge {
+    display: inline-block;
+    background: rgba(0,212,255,0.1);
+    border: 1px solid rgba(0,212,255,0.3);
+    color: var(--accent);
+    font-size: 0.8rem;
+    padding: 0.3rem 1rem;
+    border-radius: 100px;
+    margin-bottom: 1rem;
+    letter-spacing: 1px;
+  }
+
+  .hero h1 {
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 900;
+    line-height: 1.2;
+    margin-bottom: 1rem;
+  }
+
+  .hero h1 em {
+    font-style: normal;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero p {
+    color: var(--muted);
+    font-size: 1.1rem;
+    max-width: 500px;
+    margin: 0 auto;
+  }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+  }
+
+  .section-title::before {
+    content: '';
+    width: 4px;
+    height: 22px;
+    background: linear-gradient(to bottom, var(--accent), var(--accent2));
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+
+  /* IMAGE CARDS GRID */
+  .img-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .img-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+
+  .img-card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(0,212,255,0.4);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4), 0 0 0 1px rgba(0,212,255,0.1);
+  }
+
+  .img-thumb {
+    width: 100%;
+    height: 170px;
+    object-fit: cover;
+    display: block;
+    background: var(--surface);
+  }
+
+  /* SVG placeholder thumbnails */
+  .img-placeholder {
+    width: 100%;
+    height: 170px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Fira Code', monospace;
+    font-size: 0.85rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .img-card-body { padding: 1rem 1.2rem 1.2rem; }
+
+  .img-tag {
+    font-size: 0.72rem;
+    padding: 0.2rem 0.7rem;
+    border-radius: 100px;
+    font-weight: 600;
+    display: inline-block;
+    margin-bottom: 0.5rem;
+  }
+
+  .tag-js { background: rgba(245,158,11,0.15); color: var(--gold); }
+  .tag-py { background: rgba(0,212,255,0.1); color: var(--accent); }
+  .tag-css { background: rgba(124,58,237,0.15); color: #a78bfa; }
+  .tag-react { background: rgba(6,182,212,0.1); color: #22d3ee; }
+  .tag-html { background: rgba(239,68,68,0.1); color: #f87171; }
+  .tag-git { background: rgba(249,115,22,0.1); color: #fb923c; }
+
+  .img-card-body h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+  }
+
+  .img-card-body p {
+    font-size: 0.85rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .img-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 1rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .difficulty {
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  .read-btn {
+    font-size: 0.8rem;
+    padding: 0.35rem 1rem;
+    border-radius: 6px;
+    background: rgba(0,212,255,0.1);
+    border: 1px solid rgba(0,212,255,0.3);
+    color: var(--accent);
+    cursor: pointer;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+
+  .read-btn:hover {
+    background: rgba(0,212,255,0.2);
+  }
+
+  /* VIDEO CARDS */
+  .video-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .video-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    position: relative;
+    transition: all 0.3s;
+  }
+
+  .video-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.4);
+  }
+
+  .video-thumb {
+    width: 100%;
+    height: 180px;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .play-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,0.5);
+    transition: background 0.2s;
+  }
+
+  .video-card:hover .play-overlay {
+    background: rgba(0,0,0,0.3);
+  }
+
+  .play-icon {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(8px);
+    border: 2px solid rgba(255,255,255,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s;
+  }
+
+  .video-card:hover .play-icon {
+    transform: scale(1.1);
+  }
+
+  /* LOCK OVERLAY */
+  .lock-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(10,14,26,0.85);
+    backdrop-filter: blur(6px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.8rem;
+    z-index: 10;
+  }
+
+  .lock-icon {
+    font-size: 2.5rem;
+    filter: drop-shadow(0 0 12px rgba(245,158,11,0.5));
+  }
+
+  .lock-text {
+    font-size: 0.9rem;
+    color: var(--text);
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .unlock-btn {
+    padding: 0.55rem 1.4rem;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--gold), #d97706);
+    border: none;
+    color: #0a0e1a;
+    font-weight: 700;
+    font-size: 0.9rem;
+    font-family: 'Cairo', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 16px rgba(245,158,11,0.3);
+  }
+
+  .unlock-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 24px rgba(245,158,11,0.5);
+  }
+
+  .video-card-body { padding: 1rem 1.2rem 1.2rem; }
+  .video-card-body h3 { font-size: 1rem; font-weight: 700; margin-bottom: 0.3rem; }
+  .video-card-body p { font-size: 0.83rem; color: var(--muted); }
+
+  .video-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 0.8rem;
+  }
+
+  .duration {
+    font-family: 'Fira Code', monospace;
+    font-size: 0.8rem;
+    color: var(--muted);
+    background: rgba(255,255,255,0.05);
+    padding: 0.2rem 0.6rem;
+    border-radius: 4px;
+  }
+
+  .price-badge {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--gold);
+    background: rgba(245,158,11,0.1);
+    border: 1px solid rgba(245,158,11,0.3);
+    padding: 0.2rem 0.7rem;
+    border-radius: 100px;
+  }
+
+  /* MODAL */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    backdrop-filter: blur(8px);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-backdrop.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2rem;
+    width: 90%;
+    max-width: 420px;
+    position: relative;
+    animation: modalIn 0.3s ease;
+    text-align: center;
+  }
+
+  @keyframes modalIn {
+    from { opacity: 0; transform: scale(0.9) translateY(20px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    background: rgba(255,255,255,0.05);
+    border: none;
+    color: var(--muted);
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+  .modal-close:hover { background: rgba(255,255,255,0.1); color: var(--text); }
+
+  .modal-icon { font-size: 3rem; margin-bottom: 1rem; }
+  .modal h2 { font-size: 1.4rem; font-weight: 800; margin-bottom: 0.5rem; }
+  .modal p { color: var(--muted); font-size: 0.95rem; margin-bottom: 1.5rem; line-height: 1.7; }
+
+  .modal-price {
+    font-size: 2.5rem;
+    font-weight: 900;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+  }
+  .modal-price span { font-size: 1rem; color: var(--muted); }
+
+  .pay-btn {
+    width: 100%;
+    padding: 0.9rem;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    border: none;
+    color: #0a0e1a;
+    font-weight: 800;
+    font-size: 1.05rem;
+    font-family: 'Cairo', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 6px 24px rgba(245,158,11,0.35);
+  }
+  .pay-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 32px rgba(245,158,11,0.5); }
+
+  .modal-note { font-size: 0.78rem; color: var(--muted); margin-top: 0.8rem; }
+
+  /* STATS BAR */
+  .stats-bar {
+    display: flex;
+    gap: 1.5rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.2rem 1.5rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .stat-item { display: flex; flex-direction: column; gap: 0.2rem; }
+  .stat-num { font-size: 1.5rem; font-weight: 900; color: var(--accent); font-family: 'Fira Code', monospace; }
+  .stat-label { font-size: 0.8rem; color: var(--muted); }
+
+  /* LESSON CONTENT */
+  .lesson-body h2 { font-size: 1.4rem; font-weight: 800; margin-bottom: 1rem; color: var(--accent); }
+  .lesson-body h3 { font-size: 1rem; font-weight: 700; margin: 1.2rem 0 0.5rem; color: var(--text); }
+  .lesson-body p { font-size: 0.92rem; color: #b0bec5; line-height: 1.8; margin-bottom: 0.8rem; }
+  .lesson-body ul { padding-right: 1.2rem; margin-bottom: 0.8rem; }
+  .lesson-body ul li { font-size: 0.88rem; color: #b0bec5; line-height: 2; }
+  .lesson-body code { font-family: 'Fira Code', monospace; background: rgba(0,212,255,0.08); color: var(--accent); padding: 0.1rem 0.4rem; border-radius: 4px; font-size: 0.82rem; }
+  .lesson-body pre { background: #0d1117; border: 1px solid var(--border); border-radius: 10px; padding: 1.2rem; margin: 0.8rem 0; overflow-x: auto; direction: ltr; text-align: left; }
+  .lesson-body pre code { background: transparent; color: #e6edf3; padding: 0; font-size: 0.82rem; line-height: 1.7; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--card);
+    border: 1px solid rgba(0,212,255,0.3);
+    color: var(--text);
+    padding: 0.8rem 1.5rem;
+    border-radius: 100px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    z-index: 2000;
+    transition: transform 0.3s;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Code<span>Learn</span></div>
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="showPage('images')">📸 الشروحات</button>
+    <button class="tab-btn" onclick="showPage('videos')">🎬 الفيديوهات</button>
+  </div>
+</nav>
+
+<!-- IMAGES PAGE -->
+<div class="page active" id="page-images">
+  <div class="hero">
+    <div class="hero-badge">✦ تعلم البرمجة</div>
+    <h1>شروحات <em>مصورة</em><br>للمبتدئين والمحترفين</h1>
+    <p>تعلم البرمجة خطوة بخطوة مع شروحات واضحة ومبسطة</p>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-item"><div class="stat-num">24+</div><div class="stat-label">شرح مصور</div></div>
+    <div class="stat-item"><div class="stat-num">6</div><div class="stat-label">تقنيات</div></div>
+    <div class="stat-item"><div class="stat-num">4.9★</div><div class="stat-label">تقييم الطلاب</div></div>
+    <div class="stat-item"><div class="stat-num">1.2k</div><div class="stat-label">طالب</div></div>
+  </div>
+
+  <div class="section-title">جميع الشروحات</div>
+
+  <div class="img-grid" id="imgGrid"></div>
+</div>
+
+<!-- VIDEOS PAGE -->
+<div class="page" id="page-videos">
+  <div class="hero">
+    <div class="hero-badge">🔒 محتوى حصري</div>
+    <h1>دروس <em>فيديو</em><br>احترافية</h1>
+    <p>شروحات فيديو متعمقة بجودة عالية — ادفع مرة واحدة واستمتع للأبد</p>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-item"><div class="stat-num">18+</div><div class="stat-label">فيديو تعليمي</div></div>
+    <div class="stat-item"><div class="stat-num">40h</div><div class="stat-label">مدة المحتوى</div></div>
+    <div class="stat-item"><div class="stat-num">$2</div><div class="stat-label">فقط للوصول</div></div>
+    <div class="stat-item"><div class="stat-num">HD</div><div class="stat-label">جودة الفيديو</div></div>
+  </div>
+
+  <div class="section-title">مكتبة الفيديوهات</div>
+  <div class="video-grid" id="videoGrid"></div>
+</div>
+
+<!-- LESSON MODAL -->
+<div class="modal-backdrop" id="lessonModal">
+  <div class="modal" style="max-width:680px;text-align:right;max-height:85vh;overflow-y:auto;padding:2rem;">
+    <button class="modal-close" onclick="closeLesson()">✕</button>
+    <div id="lessonContent"></div>
+  </div>
+</div>
+
+<!-- PAYMENT MODAL -->
+<div class="modal-backdrop" id="modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-icon">🔓</div>
+    <h2>افتح المحتوى الحصري</h2>
+    <p>احصل على وصول كامل لجميع الفيديوهات التعليمية بجودة HD</p>
+    <div class="modal-price">$2 <span>/ مرة واحدة</span></div>
+    <button class="pay-btn" onclick="handlePay()">💳 ادفع الآن وابدأ التعلم</button>
+    <div class="modal-note">✓ دفع آمن &nbsp;·&nbsp; ✓ وصول فوري &nbsp;·&nbsp; ✓ ضمان الرضا</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const imgData = [
+  {
+    tag: 'HTML', tagClass: 'tag-html', color: '#ef4444', icon: '🏷️', diff: '🟢 مبتدئ',
+    title: 'ما هو HTML؟',
+    desc: 'HTML هي لغة هيكلة صفحات الويب. كل موقع تراه على الإنترنت مبني بـ HTML.',
+    content: `<h2>ما هو HTML؟</h2><p>HTML اختصار لـ <strong>HyperText Markup Language</strong>، وهي اللغة الأساسية لبناء صفحات الويب. تخيّل HTML كهيكل المبنى — هي التي تحدد أين يوجد الرأس، الفقرات، الصور، والروابط.</p><h3>أول صفحة HTML</h3><pre><code>&lt;!DOCTYPE html&gt;\n&lt;html&gt;\n  &lt;head&gt;\n    &lt;title&gt;موقعي الأول&lt;/title&gt;\n  &lt;/head&gt;\n  &lt;body&gt;\n    &lt;h1&gt;مرحبا بالعالم!&lt;/h1&gt;\n    &lt;p&gt;هذه أول صفحة HTML لي.&lt;/p&gt;\n  &lt;/body&gt;\n&lt;/html&gt;</code></pre><h3>أهم الوسوم</h3><ul><li><code>&lt;h1&gt; - &lt;h6&gt;</code> — العناوين من الأكبر للأصغر</li><li><code>&lt;p&gt;</code> — فقرة نصية</li><li><code>&lt;a href=""&gt;</code> — رابط تشعبي</li><li><code>&lt;img src=""&gt;</code> — صورة</li><li><code>&lt;div&gt;</code> — حاوية عامة لتنظيم العناصر</li></ul><p>💡 <strong>نصيحة:</strong> كل وسم له وسم إغلاق مثل &lt;p&gt;...&lt;/p&gt; ما عدا &lt;img&gt; و&lt;br&gt;.</p>`
+  },
+  {
+    tag: 'HTML', tagClass: 'tag-html', color: '#ef4444', icon: '📋', diff: '🟢 مبتدئ',
+    title: 'النماذج في HTML',
+    desc: 'تعلم كيف تبني نماذج للتسجيل وتسجيل الدخول وجمع البيانات من المستخدم.',
+    content: `<h2>النماذج في HTML (Forms)</h2><p>النماذج هي الطريقة الأساسية لجمع البيانات من المستخدم، مثل نماذج التسجيل وتسجيل الدخول.</p><h3>مثال نموذج تسجيل</h3><pre><code>&lt;form&gt;\n  &lt;label&gt;الاسم:&lt;/label&gt;\n  &lt;input type="text" placeholder="أدخل اسمك"&gt;\n\n  &lt;label&gt;البريد:&lt;/label&gt;\n  &lt;input type="email" placeholder="example@mail.com"&gt;\n\n  &lt;label&gt;كلمة المرور:&lt;/label&gt;\n  &lt;input type="password"&gt;\n\n  &lt;button type="submit"&gt;تسجيل&lt;/button&gt;\n&lt;/form&gt;</code></pre><h3>أنواع الـ input</h3><ul><li><code>type="text"</code> — نص عادي</li><li><code>type="email"</code> — بريد إلكتروني</li><li><code>type="password"</code> — كلمة مرور مخفية</li><li><code>type="number"</code> — أرقام فقط</li><li><code>type="checkbox"</code> — خانة اختيار</li></ul><p>💡 دائماً أضف label لكل input لتحسين تجربة المستخدم.</p>`
+  },
+  {
+    tag: 'CSS', tagClass: 'tag-css', color: '#7c3aed', icon: '🎨', diff: '🟢 مبتدئ',
+    title: 'أساسيات CSS',
+    desc: 'CSS تجعل موقعك جميلاً — تعلم الألوان، الخطوط، والمسافات من الصفر.',
+    content: `<h2>ما هو CSS؟</h2><p>CSS اختصار لـ <strong>Cascading Style Sheets</strong>. إذا كان HTML هو هيكل المبنى، فـ CSS هو الديكور والطلاء.</p><h3>طريقة كتابة CSS</h3><pre><code>h1 {\n  color: #7c3aed;\n  font-size: 2rem;\n  text-align: center;\n}\n\np {\n  color: #333;\n  line-height: 1.8;\n  margin-bottom: 1rem;\n}\n\n.btn {\n  background: #7c3aed;\n  color: white;\n  padding: 10px 20px;\n  border-radius: 8px;\n}</code></pre><h3>أهم الخصائص</h3><ul><li><code>color</code> — لون النص</li><li><code>background</code> — لون الخلفية</li><li><code>font-size</code> — حجم الخط</li><li><code>margin</code> — مسافة خارج العنصر</li><li><code>padding</code> — مسافة داخل العنصر</li><li><code>border-radius</code> — تدوير الزوايا</li></ul><p>💡 استخدم <strong>rem</strong> بدل <strong>px</strong> للحصول على تصميم متجاوب.</p>`
+  },
+  {
+    tag: 'CSS', tagClass: 'tag-css', color: '#7c3aed', icon: '📐', diff: '🟡 متوسط',
+    title: 'Flexbox بالتفصيل',
+    desc: 'Flexbox هو أقوى أداة لترتيب العناصر في CSS — تعلمه وانسَ مشاكل التوسيط للأبد.',
+    content: `<h2>Flexbox — ترتيب العناصر بسهولة</h2><p>Flexbox يجعل ترتيب العناصر بجانب بعض أو فوق بعض أمراً سهلاً جداً.</p><h3>تفعيل Flexbox</h3><pre><code>.container {\n  display: flex;\n  justify-content: center;\n  align-items: center;\n  gap: 1rem;\n}</code></pre><h3>أهم الخصائص</h3><pre><code>flex-direction: row;          /* أفقي */\nflex-direction: column;       /* رأسي */\n\njustify-content: flex-start;  /* من اليسار */\njustify-content: center;      /* وسط */\njustify-content: space-between; /* موزعة */\n\nalign-items: center;  /* توسيط رأسي */</code></pre><h3>مثال: شريط تنقل</h3><pre><code>.navbar {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  padding: 1rem 2rem;\n}</code></pre><p>💡 لتوسيط عنصر في منتصف الصفحة: ضع display:flex; justify-content:center; align-items:center على الـ parent.</p>`
+  },
+  {
+    tag: 'JavaScript', tagClass: 'tag-js', color: '#f59e0b', icon: '⚡', diff: '🟢 مبتدئ',
+    title: 'أساسيات JavaScript',
+    desc: 'تعلم المتغيرات، الدوال، والشروط — اللبنات الأساسية لأي برنامج.',
+    content: `<h2>JavaScript — لغة الويب التفاعلية</h2><p>JavaScript تجعل موقعك يتفاعل مع المستخدم. بها تقدر تغير النصوص، تخفي عناصر، وتتحكم في كل شيء.</p><h3>المتغيرات</h3><pre><code>let name = "محمد";\nconst age = 25;\n\nconsole.log(name); // محمد</code></pre><h3>الشروط</h3><pre><code>let grade = 85;\n\nif (grade >= 90) {\n  console.log("ممتاز!");\n} else if (grade >= 75) {\n  console.log("جيد جداً");\n} else {\n  console.log("تحتاج مذاكرة أكثر");\n}</code></pre><h3>الدوال</h3><pre><code>function greet(name) {\n  return "مرحباً " + name + "!";\n}\n\nconsole.log(greet("أحمد")); // مرحباً أحمد!\n\n// Arrow Function\nconst add = (a, b) => a + b;\nconsole.log(add(3, 5)); // 8</code></pre><p>💡 استخدم let وconst دائماً، وتجنب var في الكود الحديث.</p>`
+  },
+  {
+    tag: 'JavaScript', tagClass: 'tag-js', color: '#f59e0b', icon: '🔄', diff: '🟡 متوسط',
+    title: 'التعامل مع DOM',
+    desc: 'تعلم كيف تتحكم في عناصر الصفحة وتغيرها بـ JavaScript.',
+    content: `<h2>DOM — التحكم في الصفحة</h2><p>DOM اختصار لـ Document Object Model. بواسطته تقدر تغير أي شيء في صفحة HTML باستخدام JavaScript.</p><h3>اختيار العناصر</h3><pre><code>const title = document.querySelector("h1");\nconst btn = document.getElementById("myBtn");\nconst allP = document.querySelectorAll("p");</code></pre><h3>تغيير المحتوى</h3><pre><code>title.textContent = "عنوان جديد!";\ntitle.style.color = "red";\ntitle.style.fontSize = "3rem";</code></pre><h3>الأحداث (Events)</h3><pre><code>const btn = document.querySelector("#btn");\n\nbtn.addEventListener("click", function() {\n  alert("تم الضغط!");\n});\n\n// إخفاء وإظهار\nbtn.addEventListener("click", () => {\n  const box = document.querySelector(".box");\n  box.style.display =\n    box.style.display === "none" ? "block" : "none";\n});</code></pre><p>💡 استخدم addEventListener دائماً بدل onclick مباشرة في HTML.</p>`
+  },
+  {
+    tag: 'Python', tagClass: 'tag-py', color: '#00d4ff', icon: '🐍', diff: '🟢 مبتدئ',
+    title: 'مقدمة في Python',
+    desc: 'Python أسهل لغة برمجة للمبتدئين — تعلم أساسياتها في هذا الشرح.',
+    content: `<h2>Python — اللغة الأكثر وضوحاً</h2><p>Python لغة برمجة تُستخدم في الذكاء الاصطناعي، تطبيقات الويب، وتحليل البيانات. تتميز بسهولة قراءتها.</p><h3>المتغيرات والأنواع</h3><pre><code>name = "علي"           # نص\nage = 22               # عدد صحيح\nheight = 1.75          # عدد عشري\nmarried = False        # قيمة منطقية\n\nprint(name)\nprint(f"عمري {age}")</code></pre><h3>القوائم (Lists)</h3><pre><code>fruits = ["تفاح", "موز", "برتقال"]\n\nprint(fruits[0])       # تفاح\nfruits.append("عنب")   # إضافة\nprint(len(fruits))      # 4</code></pre><h3>الحلقات والشروط</h3><pre><code>for fruit in fruits:\n    print(fruit)\n\nnum = 10\nif num > 5:\n    print("أكبر من 5")\nelse:\n    print("أصغر أو يساوي 5")</code></pre><p>💡 Python تعتمد على المسافة البادئة بدل الأقواس {} — انتبه لها دائماً.</p>`
+  },
+  {
+    tag: 'Python', tagClass: 'tag-py', color: '#00d4ff', icon: '🔧', diff: '🟡 متوسط',
+    title: 'الدوال والمكتبات',
+    desc: 'تعلم كيف تكتب دوال قابلة للإعادة الاستخدام وكيف تستخدم مكتبات Python.',
+    content: `<h2>الدوال والمكتبات في Python</h2><h3>كتابة دالة</h3><pre><code>def square(num):\n    return num ** 2\n\nprint(square(5))   # 25\nprint(square(10))  # 100</code></pre><h3>دالة بقيم افتراضية</h3><pre><code>def greet(name, msg="مرحباً"):\n    return f"{msg} {name}!"\n\nprint(greet("سارة"))            # مرحباً سارة!\nprint(greet("أحمد", "أهلاً"))  # أهلاً أحمد!</code></pre><h3>استخدام المكتبات</h3><pre><code>import math\nprint(math.sqrt(16))   # 4.0\nprint(math.pi)          # 3.14159\n\nfrom datetime import datetime\nnow = datetime.now()\nprint(now.strftime("%Y-%m-%d"))\n\nimport random\nprint(random.randint(1, 10))</code></pre><h3>تثبيت مكتبات</h3><pre><code># في الـ Terminal\npip install requests\n\n# في الكود\nimport requests\nres = requests.get("https://api.example.com")\nprint(res.status_code)  # 200</code></pre><p>💡 مكتبة requests هي الأكثر استخداماً للتواصل مع APIs.</p>`
+  },
+];
+
+const videoData = [
+  { tag: 'javascript', tagClass: 'tag-js', title: 'JavaScript الكامل', desc: 'من الصفر حتى الاحتراف في رحلة تعليمية ممتعة', dur: '08:45', color: '#f59e0b', icon: '⚡' },
+  { tag: 'react', tagClass: 'tag-react', title: 'React للمبتدئين', desc: 'تعلم React من الصفر وابنِ مشروعك الأول', dur: '12:30', color: '#22d3ee', icon: '⚛️' },
+  { tag: 'python', tagClass: 'tag-py', title: 'Python بالتطبيق', desc: 'مشاريع حقيقية تساعدك على إتقان Python بسرعة', dur: '06:15', color: '#00d4ff', icon: '🐍' },
+  { tag: 'css', tagClass: 'tag-css', title: 'CSS Animations', desc: 'اصنع تأثيرات بصرية مذهلة باستخدام CSS فقط', dur: '04:20', color: '#7c3aed', icon: '✨' },
+  { tag: 'git', tagClass: 'tag-git', title: 'Git في العمل الجماعي', desc: 'تعلم كيف يعمل المطورون معاً على مشاريع كبيرة', dur: '05:50', color: '#f97316', icon: '🌿' },
+  { tag: 'html', tagClass: 'tag-html', title: 'HTML5 الاحترافي', desc: 'الـ Semantic HTML وأفضل الممارسات الحديثة', dur: '03:40', color: '#ef4444', icon: '🏷️' },
+];
+
+function makePlaceholder(color, icon, title) {
+  return `
+    <div class="img-placeholder" style="background: linear-gradient(135deg, ${color}22, ${color}08);">
+      <svg width="100%" height="100%" style="position:absolute;inset:0;" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="p${Math.random().toString(36).substr(2,5)}" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse">
+            <circle cx="10" cy="10" r="1" fill="${color}" opacity="0.15"/>
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#p${Math.random().toString(36).substr(2,5)})"/>
+      </svg>
+      <div style="text-align:center;z-index:1;">
+        <div style="font-size:2.8rem;margin-bottom:0.3rem;">${icon}</div>
+        <div style="color:${color};font-size:0.75rem;opacity:0.8;">${title}</div>
+      </div>
+    </div>`;
+}
+
+// Render images
+const imgGrid = document.getElementById('imgGrid');
+imgData.forEach((item, idx) => {
+  imgGrid.innerHTML += `
+    <div class="img-card">
+      ${makePlaceholder(item.color, item.icon, item.tag)}
+      <div class="img-card-body">
+        <span class="img-tag ${item.tagClass}">${item.tag}</span>
+        <h3>${item.title}</h3>
+        <p>${item.desc}</p>
+        <div class="img-card-footer">
+          <span class="difficulty">${item.diff}</span>
+          <button class="read-btn" onclick="openLesson(${idx})">اقرأ الآن</button>
+        </div>
+      </div>
+    </div>`;
+});
+
+// Render videos
+const videoGrid = document.getElementById('videoGrid');
+videoData.forEach(item => {
+  videoGrid.innerHTML += `
+    <div class="video-card">
+      <div class="video-thumb">
+        ${makePlaceholder(item.color, item.icon, item.tag)}
+        <div class="play-overlay">
+          <div class="play-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg>
+          </div>
+        </div>
+        <div class="lock-overlay">
+          <div class="lock-icon">🔒</div>
+          <div class="lock-text">محتوى مدفوع</div>
+          <button class="unlock-btn" onclick="openModal()">افتح بـ $2</button>
+        </div>
+      </div>
+      <div class="video-card-body">
+        <span class="img-tag ${item.tagClass}">${item.tag}</span>
+        <h3>${item.title}</h3>
+        <p>${item.desc}</p>
+        <div class="video-meta">
+          <span class="duration">⏱ ${item.dur}</span>
+          <span class="price-badge">$2 فقط</span>
+        </div>
+      </div>
+    </div>`;
+});
+
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  event.target.classList.add('active');
+}
+
+function openLesson(idx) {
+  const item = imgData[idx];
+  document.getElementById('lessonContent').innerHTML = `
+    <div style="display:flex;align-items:center;gap:0.7rem;margin-bottom:1.5rem;">
+      <span style="font-size:2rem;">${item.icon}</span>
+      <div>
+        <span class="img-tag ${item.tagClass}" style="display:inline-block;margin-bottom:0.2rem;">${item.tag}</span>
+        <div style="font-size:0.8rem;color:var(--muted);">${item.diff}</div>
+      </div>
+    </div>
+    <div class="lesson-body">${item.content}</div>
+  `;
+  document.getElementById('lessonModal').classList.add('open');
+}
+function closeLesson() { document.getElementById('lessonModal').classList.remove('open'); }
+
+function openModal() { document.getElementById('modal').classList.add('open'); }
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+
+function handlePay() {
+  window.open('https://pay.ziina.com/alnsai1/_3RizRVTL', '_blank');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+document.getElementById('lessonModal').addEventListener('click', function(e) {
+  if (e.target === this) closeLesson();
+});
+
+document.getElementById('modal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+</script>
+</body>
+</html>
